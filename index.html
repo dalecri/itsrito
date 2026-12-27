@@ -45,6 +45,10 @@ const KNOBS = {
     neo:    ["Zzz...", "Neo. Special move: Nap of Ages."]
   },
 
+  // Tyler's Twitch channel, the last part of the twitch.tv address.
+  // When it goes live, the TV downstairs shows the stream. "" turns this off.
+  TWITCH: "ritorevolto",
+
   // Seconds the opening takes the first time someone visits. 0 turns it off.
   OPENING: 4,
 
@@ -120,6 +124,7 @@ canvas { display: block; }
 .room .live { pointer-events: none; }
 #cellar .live { z-index: 2; }   /* so hearts from the chest fly in front of the signs */
 .spot { position: absolute; display: block; }
+[hidden] { display: none !important; }
 
 /* the two screens and the binder: the words sit right on the object */
 .screen { display: flex; flex-direction: column; font-size: calc(var(--cell) * 1.5); line-height: 1.32; }
@@ -133,6 +138,16 @@ canvas { display: block; }
 .binder { align-items: flex-end; padding: calc(var(--cell) * 1.4) calc(var(--cell) * 1.4) calc(var(--cell) * 1.4) 0; }
 .binder span { width: 48%; height: 100%; display: grid; place-content: center; text-align: center; color: #1c3325; background: #e2ecd0; font-size: max(12px, calc(var(--cell) * 1.15)); line-height: 1.25; }
 .binder b { font-size: 1.7em; }
+
+/* the TV while Tyler is streaming, and Rito Quest waiting on the stand below it */
+.onair b { position: absolute; left: calc(var(--cell) * .8); top: calc(var(--cell) * .8); padding: 4px 9px 5px; background: #c8321f; color: #fff; font-size: max(14px, calc(var(--cell) * 1.5)); line-height: 1.1; }
+.cart { display: grid; place-content: center; text-align: center; background: #9cc27a; color: #14241c; font-size: max(12px, calc(var(--cell) * 1.1)); line-height: 1.15; box-shadow: inset 0 3px 0 #c4e0a4, inset 0 -4px 0 #5f8a4c; }
+.probe { position: fixed; left: 0; top: 0; width: 400px; height: 300px; transform: translate(-120%, 0); pointer-events: none; }
+#show { width: min(1060px, 94vw, 120vh); }
+#show .player { width: 100%; aspect-ratio: 16/9; min-height: 300px; background: #000; box-shadow: 0 0 0 6px #26332c, 0 24px 60px #000c; }
+#show .player iframe { display: block; width: 100%; height: 100%; border: 0; }
+#show .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+#show .back { margin: 0; }
 
 /* game cases on the shelf */
 .case { background: #0a120d; box-shadow: 0 0 0 calc(var(--cell) * .3) #0f1f16; transition: translate .22s cubic-bezier(.22,.61,.36,1); }
@@ -229,6 +244,8 @@ dialog::backdrop { background: #06100ae6; }
       <canvas class="still" aria-hidden="true"></canvas><canvas class="live" aria-hidden="true"></canvas>
       <h2 class="sr" id="hDown"></h2>
       <a class="spot screen quest" data-spot="tv" href="https://heycristobal.com/visualizations/rito-quest/" aria-label="Play Rito Quest: help four friends, gather their keys, and wake the portal"><b>Rito Quest</b></a>
+      <a class="spot onair" data-spot="onair" id="onair" href="https://www.twitch.tv/" rel="noopener" hidden aria-label="Rito is live. Watch the stream"><b>LIVE</b></a>
+      <a class="spot cart" data-spot="cart" id="cart" href="https://heycristobal.com/visualizations/rito-quest/" hidden aria-label="Play Rito Quest">Rito Quest</a>
       <a class="spot screen binder" data-spot="binder" href="https://heycristobal.com/TCG-binder/" aria-label="Open eddy, the TCG binder"><span><b>eddy</b>the TCG<br>binder</span></a>
       <button class="spot" type="button" data-spot="pads" data-say="pads" aria-label="Two controllers"></button>
       <button class="spot" type="button" data-spot="pack" data-say="pack" aria-label="Pack of cards"></button>
@@ -265,6 +282,11 @@ dialog::backdrop { background: #06100ae6; }
     <div class="stars" id="stars" role="radiogroup" aria-label="Your rating"></div>
     <button class="back" id="heldBack" type="button">Put it back</button>
   </div>
+</dialog>
+
+<dialog id="show" aria-label="Rito's stream">
+  <div class="player" id="player"></div>
+  <div class="row"><button class="back" id="showBack" type="button">Turn it off</button><a class="back" id="showChat" href="https://www.twitch.tv/" rel="noopener">Open on Twitch</a></div>
 </dialog>
 
 <script>
@@ -857,19 +879,19 @@ dialog::backdrop { background: #06100ae6; }
       up:     { rows: 104, wall: 86, words: [[0, 4], [0, 12], [0, 20]], case1: [3, 32, 12, 18], case2: [17, 32, 12, 18], shelf: [1, 50, 30], window: [33, 32, 13, 15],
                 desk: [1, 79, 34], monitor: [3, 59, 27, 17], pet: [31, 70, 7, 9], guitar: [38, 57, 9, 28], mountain: null, pc: null, diego: [8, 79], hatch: [38, 97], walk: 101,
                 hops: [[31, 47], [6, 59], [13, 32]] },
-      down:   { rows: 108, wall: 45, words: [[0, 4]], ladder: 39, frame: [1, 14, 12, 9], stove: [2, 28, 13, 17], tv: [16, 17, 22, 18], stand: [15, 35, 24, 10],
+      down:   { rows: 108, wall: 45, words: [[0, 4]], ladder: 39, frame: [1, 14, 12, 9], stove: [2, 28, 13, 17], tv: [16, 17, 22, 18], stand: [15, 35, 24, 10], cart: [15, 36, 7, 6],
                 couch: [1, 51, 36, 19], neo: [4, 53], pads: [25, 58, 11, 6], cali: [21, 39], table: [3, 76, 36, 15], binder: [5, 77, 24, 12], pack: [31, 78, 7, 9], hatch: [2, 101], walk: 105 },
       cellar: { rows: 142, wall: 109, words: [[0, 6], [0, 14]], ladder: 1, portal: [10, 25, 28, 38], print: [38, 27, 9, 15], post: [27, 66, 45], planks: [12, 68, 34, 6, 1.6], chest: [17, 113, 16, 12], fern: [2, 0], walk: 125, foot: 134 } },
     t: { base: 76,
       up:     { rows: 80, wall: 64, words: [[0, 4], [0, 12]], case1: [45, 22, 12, 18], case2: [60, 22, 12, 18], shelf: [42, 40, 33], window: [3, 22, 17, 15],
                 desk: [2, 58, 42], monitor: [8, 40, 27, 15], pet: [37, 49, 7, 9], guitar: [50, 44, 9, 28], mountain: null, pc: null, diego: [22, 62], hatch: [66, 73], walk: 77, hops: [[3, 37], [12, 40], [56, 22]] },
-      down:   { rows: 84, wall: 46, words: [[0, 5, 2]], ladder: 67, frame: [50, 22, 14, 10], stove: [2, 29, 13, 17], tv: [19, 21, 28, 18], stand: [18, 39, 30, 7],
+      down:   { rows: 84, wall: 46, words: [[0, 5, 2]], ladder: 67, frame: [50, 22, 14, 10], stove: [2, 29, 13, 17], tv: [19, 21, 28, 18], stand: [18, 39, 30, 7], cart: [20, 40, 13, 5],
                 couch: [28, 48, 36, 19], neo: [31, 50], pads: [51, 55, 11, 6], cali: [47, 36], table: [2, 60, 24, 14], binder: [3, 61, 22, 12], pack: [30, 65, 7, 9], hatch: [2, 77], walk: 81 },
       cellar: { rows: 120, wall: 88, words: [[0, 6], [0, 14]], ladder: 2, portal: [11, 38, 28, 44], print: [52, 25, 13, 15], post: [57, 45, 45], planks: [43, 46, 31, 6, 1.6], chest: [34, 90, 16, 12], fern: [22, 0], walk: 103, foot: 112 } },
     w: { base: 112,
       up:     { rows: 66, wall: 51, words: [[0, 4]], case1: [83, 20, 13, 19], case2: [98, 20, 13, 19], shelf: [81, 39, 31], window: [2, 16, 21, 18],
                 desk: [36, 44, 42], monitor: [40, 21, 32, 20], pet: [71, 35, 7, 9], guitar: [26, 22, 9, 28], mountain: null, pc: null, diego: [84, 49], hatch: [101, 59], walk: 63, hops: [[5, 34], [48, 21], [90, 20]] },
-      down:   { rows: 70, wall: 48, words: [[0, 4, 2]], ladder: 102, frame: [63, 19, 15, 10], stove: [3, 31, 13, 17], tv: [26, 20, 33, 21], stand: [25, 41, 35, 7],
+      down:   { rows: 70, wall: 48, words: [[0, 4, 2]], ladder: 102, frame: [63, 19, 15, 10], stove: [3, 31, 13, 17], tv: [26, 20, 33, 21], stand: [25, 41, 35, 7], cart: [27, 42, 14, 5],
                 couch: [64, 34, 36, 19], neo: [67, 36], pads: [87, 41, 11, 6], cali: [84, 22], table: [30, 50, 30, 13], binder: [32, 51, 26, 11], pack: [21, 49, 7, 9], hatch: [3, 63], walk: 67 },
       cellar: { rows: 82, wall: 55, words: [[0, 5]], ladder: 3, portal: [40, 14, 31, 40], print: [20, 20, 13, 15], post: [92, 14, 46], planks: [77, 16, 31, 5, 1.6], chest: [48, 58, 16, 12], fern: [74, 0], walk: 71, foot: 77 } }
   };
@@ -1125,7 +1147,7 @@ dialog::backdrop { background: #06100ae6; }
     const m = u.monitor; put(spotEl("monitor"), m[0] + 1, m[1] + 1, m[2] - 2, m[3] - 2);
     for (const [k, i] of [["case1", 0], ["case2", 1]]) { put(spotEl(k), ...u[k]); const s = $$(".rated")[i]; put(s, u[k][0] - 1, u.shelf[1] + 2.6, u[k][2] + 2, 2); }
     put(spotEl("guitar"), ...u.guitar); put(spotEl("pet"), ...u.pet, true); put(spotEl("diego"), u.diego[0], u.diego[1] + 3, 16, 13);
-    const tv = d.tv; put(spotEl("tv"), tv[0] + 1, tv[1] + 1, tv[2] - 2, tv[3] - 3); put(spotEl("binder"), ...d.binder); put(spotEl("pads"), d.pads[0], d.pads[1] - 1, 11, 6, true); put(spotEl("pack"), d.pack[0], d.pack[1] - 1, 7, 9, true);
+    const tv = d.tv; for (const k of ["tv", "onair"]) put(spotEl(k), tv[0] + 1, tv[1] + 1, tv[2] - 2, tv[3] - 3); put(spotEl("cart"), ...d.cart); put(spotEl("binder"), ...d.binder); put(spotEl("pads"), d.pads[0], d.pads[1] - 1, 11, 6, true); put(spotEl("pack"), d.pack[0], d.pack[1] - 1, 7, 9, true);
     put(spotEl("neo"), d.neo[0], d.neo[1], 18, 11); put(spotEl("cali"), d.cali[0], d.cali[1] - 3, 12, 16);
     const mt = spotEl("mountain"); if (mt.parentNode !== rooms[1].el) rooms[1].el.insertBefore(mt, spotEl("neo")); put(mt, ...d.frame);
     put(spotEl("print"), ...c.print, true);
@@ -1217,7 +1239,8 @@ dialog::backdrop { background: #06100ae6; }
     down(g, p, steady) {
       const [oc, or, ow, oh] = p.stove, fw = ow - 4, fh = oh - 8, n = Math.floor(t * 9);
       for (let x = 0; x < fw; x++) { const hgt = 2 + Math.floor(hash(x, steady ? 3 : n) * (fh - 3) * (1 - Math.abs(x - fw / 2 + .5) / fw)); for (let y = 0; y < hgt; y++) block(g, oc + 2 + x, or + 2 + fh - y, y < hgt * .4 ? "#ffe08a" : y < hgt * .75 ? "#ff9a3c" : "#d9522a", ""); }
-      // Rito Quest running on the TV
+      // the TV: Tyler's stream when it's live, Rito Quest the rest of the time
+      if (tvLive) drawStream(g, p); else {
       const [tc, tr, tw, th] = p.tv, q = HC / 2, x0 = (tc + 1) * HC, y0 = (tr + 1) * HC, W2 = (tw - 2) * 2, H2 = (th - 3) * 2, sc = steady ? 0 : Math.floor(t * 9);
       const pix = (x, y, w, h, s) => { const a = Math.max(0, x), b = Math.min(W2, x + w); if (b > a) { g.fillStyle = FOREST4[s]; g.fillRect(x0 + a * q, y0 + y * q, (b - a) * q + .3, h * q + .3); } };
       pix(0, 0, W2, H2, 1); pix(0, H2 - 6, W2, 6, 2);
@@ -1225,6 +1248,7 @@ dialog::backdrop { background: #06100ae6; }
       const px = Math.floor(W2 / 2) - 8, art = sc % 6 < 3 || steady ? ART.ritoA : ART.ritoB;
       art.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== ".") { const s = FOREST4.indexOf(ritoMap(ch, i, j)); pix(px + i, H2 - 20 + j, 1, 1, s); } }));
       g.fillStyle = "rgba(20,36,28,.07)"; for (let y = 0; y < H2; y += 2) g.fillRect(x0, y0 + y * q, W2 * q, q * .8);
+      }
       glint(g, p.pack[0] + 5, p.pack[1] + 1, 1); glint(g, p.pads[0] + 8, p.pads[1], 3); glint(g, p.frame[0] + p.frame[2] - 2, p.frame[1] + 1, 5);
       const awake = neo.up > 0, br = steady ? 0 : Math.sin(t * 1.4) * .25; blit(g, stamp(awake ? "sleeperUp" : "sleeper", COAT.neo, false), p.neo[0], p.neo[1] + 2 + br);
       if (!awake) { g.fillStyle = "#e8f0dc"; for (let i = 0; i < 3; i++) { const k = (t * .3 + i / 3) % 1; g.globalAlpha = steady ? .7 : Math.sin(k * Math.PI) * .9; g.font = `700 ${HC * (1.4 + k)}px ${MONO}`; g.fillText("z", (p.neo[0] + 7 + (steady ? i : k * 3) * 2) * HC, (p.neo[1] - (steady ? i : k * 3) * 1.8) * HC); } g.globalAlpha = 1; }
@@ -1269,6 +1293,51 @@ dialog::backdrop { background: #06100ae6; }
   const QUESTS = ["feed cats", "water beds", "beat boss"]; let logN = 2;
   function stepLog() { logN = (logN + 1) % 5; drawLog(); }
   function drawLog() { const lv = logN >= 3 ? 8 : 7; $("#log").textContent = QUESTS.map((q, i) => `[${i < logN ? "x" : " "}] ${q}`).join("\n") + `\nLv${lv} ` + "#".repeat(logN >= 3 ? 2 : 4 + logN * 2) + ".".repeat(logN >= 3 ? 8 : 6 - logN * 2); }
+
+  /* =====================================================================
+     TYLER'S STREAM: Twitch's own player says when the channel is live. No key or account needed.
+     If Twitch can't be reached, nothing happens and the TV stays on Rito Quest.
+     ===================================================================== */
+  const channel = (qs.get("tvtest") || KNOBS.TWITCH || "").trim().toLowerCase(), channelUrl = "https://www.twitch.tv/" + encodeURIComponent(channel);
+  const onair = $("#onair"), show = $("#show"), still_ = document.createElement("canvas"); let tvLive = false, stillAt = 0, stillOk = false;
+  function drawStream(g, p) {                     // the latest picture from the stream, made chunky like the rest of the house
+    const [c, r, w, h] = p.tv, x = (c + 1) * HC, y = (r + 1) * HC, ww = (w - 2) * HC, hh = (h - 3) * HC;
+    g.fillStyle = "#101a14"; g.fillRect(x, y, ww, hh);
+    if (stillOk) { g.imageSmoothingEnabled = false; g.drawImage(still_, x, y, ww, hh); g.imageSmoothingEnabled = true; }
+    else for (let i = 0; i < w - 2; i++) for (let j = 0; j < h - 3; j++) block(g, c + 1 + i, r + 1 + j, ["#26332c", "#4a5850", "#8a988e", "#cdd8cc"][hash(i + (t * 10 | 0) * 31, j) * 4 | 0], "");
+    g.fillStyle = "rgba(8,16,12,.16)"; for (let k = 0; k < hh; k += HC / 2) g.fillRect(x, y + k, ww, HC * .2);
+  }
+  function freshStill() {
+    if (!tvLive || Date.now() - stillAt < 60000) return; stillAt = Date.now();
+    const im = new Image(); im.onload = () => { const [, , w, h] = rooms[1].plan.tv, W3 = (w - 2) * 5, H3 = (h - 3) * 5, k = Math.max(W3 / im.width, H3 / im.height); still_.width = W3; still_.height = H3; still_.getContext("2d").drawImage(im, (W3 - im.width * k) / 2, (H3 - im.height * k) / 2, im.width * k, im.height * k); stillOk = true; if (!raf) drawLive(true); };
+    im.src = `https://static-cdn.jtvnw.net/previews-ttv/live_user_${channel}-440x248.jpg?t=${Math.floor(stillAt / 60000)}`;
+  }
+  function setLive(on) {
+    tvLive = on; onair.hidden = $("#cart").hidden = !on; spotEl("tv").hidden = on; if (on) { stillAt = 0; freshStill(); } else stillOk = false;
+    drawLive(true);
+  }
+  let twitchJs = null;
+  const loadTwitch = () => twitchJs = twitchJs || new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://player.twitch.tv/js/embed/v1.js"; s.onload = () => window.Twitch && window.Twitch.Player ? ok(window.Twitch) : no(); s.onerror = no; document.head.appendChild(s); });
+  function listen() {                             // a silent, paused player off to the side that only listens for "live" and "ended"
+    loadTwitch().then(T => {
+      const box = document.createElement("div"); box.className = "probe"; box.id = "probe"; box.inert = true; box.setAttribute("aria-hidden", "true"); document.body.appendChild(box);
+      const pl = new T.Player("probe", { channel, width: 400, height: 300, autoplay: false, muted: true, parent: [location.hostname] });
+      pl.addEventListener(T.Player.ONLINE, () => setLive(true)); pl.addEventListener(T.Player.OFFLINE, () => setLive(false));
+    }).catch(() => {});
+    setInterval(freshStill, 15000);
+  }
+  if (channel) {
+    onair.href = $("#showChat").href = channelUrl;
+    // only wake Twitch up once someone is inside and heading for the TV
+    if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); listen(); } }, { rootMargin: "60% 0px" }); io.observe($("#down")); } else listen();
+  }
+  onair.addEventListener("click", e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || !show.showModal || !window.Twitch || window.innerWidth * .94 < 400 || window.innerHeight < 400) return;       // too small for Twitch's player: the link opens Twitch
+    e.preventDefault(); show.showModal(); $("#player").textContent = "";
+    new window.Twitch.Player("player", { channel, width: "100%", height: "100%", autoplay: true, muted: false, parent: [location.hostname] });
+  });
+  $("#showBack").addEventListener("click", () => show.close()); show.addEventListener("click", e => { if (e.target === show) show.close(); });
+  show.addEventListener("close", () => { $("#player").textContent = ""; });
 
   /* =====================================================================
      TOUCHING THINGS
@@ -1346,7 +1415,7 @@ dialog::backdrop { background: #06100ae6; }
     const r = lastPoke.getBoundingClientRect(); if (r.top < 60 || r.bottom > vh - 60) glide(window.scrollY + r.top - vh / 2, 700);
   }
   shuffleBtn.addEventListener("click", surprise); $("#poke").addEventListener("click", surprise);
-  document.addEventListener("keydown", e => { if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || held.open) return; if (e.key === "s" || e.key === "S") surprise(); });
+  document.addEventListener("keydown", e => { if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || held.open || show.open) return; if (e.key === "s" || e.key === "S") surprise(); });
 
   /* moving between floors */
   let gliding = 0;
