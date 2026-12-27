@@ -648,6 +648,7 @@ dialog::backdrop { background: #06100ae6; }
     setPhase();
     const ok = openK(), skyIn = smooth((ok - .35) / .35);
     aim();
+    ctx.globalAlpha = 1;                            // start every frame fully solid, even if the opening was skipped
     if (ok < 1) { ctx.fillStyle = "#0b130e"; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = skyIn; }
     const sky = ctx.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, P.skyTop); sky.addColorStop(.65, P.skyLow);
