@@ -141,7 +141,7 @@ canvas { display: block; }
 
 /* the TV while Tyler is streaming, and Rito Quest waiting on the stand below it */
 .onair b { position: absolute; left: calc(var(--cell) * .8); top: calc(var(--cell) * .8); padding: 4px 9px 5px; background: #c8321f; color: #fff; font-size: max(14px, calc(var(--cell) * 1.5)); line-height: 1.1; }
-.cart { display: grid; place-content: center; text-align: center; background: #9cc27a; color: #14241c; font-size: max(12px, calc(var(--cell) * 1.1)); line-height: 1.15; box-shadow: inset 0 3px 0 #c4e0a4, inset 0 -4px 0 #5f8a4c; }
+.cart { display: grid; place-content: center; text-align: center; background: #9cc27a; color: #14241c; font-size: max(12px, calc(var(--cell) * 1.1)); line-height: 1.15; padding: 0 .5em; box-shadow: inset 0 3px 0 #c4e0a4, inset 0 -4px 0 #5f8a4c; }
 .probe { position: fixed; left: 0; top: 0; width: 400px; height: 300px; transform: translate(-120%, 0); pointer-events: none; }
 #show { width: min(1060px, 94vw, 120vh); }
 #show .player { width: 100%; aspect-ratio: 16/9; min-height: 300px; background: #000; box-shadow: 0 0 0 6px #26332c, 0 24px 60px #000c; }
@@ -1298,7 +1298,7 @@ dialog::backdrop { background: #06100ae6; }
      TYLER'S STREAM: Twitch's own player says when the channel is live. No key or account needed.
      If Twitch can't be reached, nothing happens and the TV stays on Rito Quest.
      ===================================================================== */
-  const channel = (qs.get("tvtest") || KNOBS.TWITCH || "").trim().toLowerCase(), channelUrl = "https://www.twitch.tv/" + encodeURIComponent(channel);
+  const channel = (KNOBS.TWITCH || "").trim().toLowerCase(), channelUrl = "https://www.twitch.tv/" + encodeURIComponent(channel);
   const onair = $("#onair"), show = $("#show"), still_ = document.createElement("canvas"); let tvLive = false, stillAt = 0, stillOk = false;
   function drawStream(g, p) {                     // the latest picture from the stream, made chunky like the rest of the house
     const [c, r, w, h] = p.tv, x = (c + 1) * HC, y = (r + 1) * HC, ww = (w - 2) * HC, hh = (h - 3) * HC;
