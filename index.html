@@ -21,9 +21,12 @@ const KNOBS = {
   NOTE: `Thanks for dropping by! Come hang again soon 😀`,
 
   // Big words on the wall of each floor.
+  // The word TODAY shows today's date, on Quebec time.
+  // "live" takes over downstairs while Tyler is streaming on Twitch.
   WALLS: {
     up:     "NOT YOUR AVERAGE GAMER",
-    down:   "CAT DAD",
+    down:   "TODAY",
+    live:   "ON AIR",
     cellar: "HOBBIES WITH RITO"
   },
 
@@ -211,13 +214,13 @@ dialog::backdrop { background: #06100ae6; }
 <body>
 
 <main>
-  <!-- OUTSIDE: Labelle, on Labelle's clock and weather -->
+  <!-- OUTSIDE: Quebec, on local time and weather -->
   <section class="outside" id="outside">
     <div class="stage" id="stage">
       <canvas id="scene" aria-hidden="true"></canvas>
       <h1 class="sr">it's Rito</h1>
       <div class="word" id="word" aria-hidden="true"><span>it's</span><pre id="banner"></pre></div>
-      <div class="wx" id="wx"><b>Labelle, QC</b><span id="wxNow"></span></div>
+      <div class="wx" id="wx"><b>Quebec</b><span id="wxNow"></span></div>
       <button class="shuffle" id="shuffle" type="button" aria-label="Surprise me: change the scene (S)" title="S"><svg viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 2.2v9.6L9 7z"/><path d="M10.5 2.2v9.6L18 7z"/></svg></button>
       <a class="comein wood" id="comein" href="#up">Come in</a>
     </div>
@@ -260,9 +263,8 @@ dialog::backdrop { background: #06100ae6; }
       <button class="spot" type="button" data-spot="print" data-say="print" aria-label="Giant fossil footprint"></button>
       <a class="spot plank wood r" data-spot="p1" href="https://www.twitch.tv/hobbieswithrito" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg><span>HobbiesWithRito<small>Twitch</small></span></a>
       <a class="spot plank wood l" data-spot="p2" href="https://www.tiktok.com/@hobbieswithrito" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6Z"/></svg><span>HobbiesWithRito<small>TikTok</small></span></a>
-      <a class="spot plank wood r" data-spot="p3" href="https://www.youtube.com/@fondforest" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.7 15.1V8.9l5.8 3.1-5.8 3.1Z"/></svg><span>Fond Forest<small>YouTube</small></span></a>
-      <button class="spot plank wood l copy" type="button" data-spot="p4" data-copy="Rito" aria-label="Copy World of Warcraft name Rito, Mass server, PvP"><span>Rito<small>WoW · Mass server · PvP</small></span><em aria-live="polite">copy</em></button>
-      <button class="spot plank wood r copy" type="button" data-spot="p5" data-copy="rito" aria-label="Copy Discord username rito"><span>@rito<small>Discord</small></span><em aria-live="polite">copy</em></button>
+      <button class="spot plank wood r copy" type="button" data-spot="p3" data-copy="Rito" aria-label="Copy World of Warcraft name Rito, Mass server, PvP"><span>Rito<small>WoW · Mass server · PvP</small></span><em aria-live="polite">copy</em></button>
+      <button class="spot plank wood l copy" type="button" data-spot="p4" data-copy="rito" aria-label="Copy Discord username rito"><span>@rito<small>Discord</small></span><em aria-live="polite">copy</em></button>
       <button class="spot" type="button" data-spot="chest" id="chest" aria-label="Open the chest"></button>
       <button class="spot" type="button" data-spot="fern" data-fern aria-label="Fern"></button>
       <p class="carved" id="carved">itsrito.com</p>
@@ -392,7 +394,7 @@ dialog::backdrop { background: #06100ae6; }
     return g;
   }
 
-  /* ---------- the scene: a tile-drawn Labelle, in Forest greens, on Labelle's clock ---------- */
+  /* ---------- the scene: a tile-drawn bit of Quebec, in Forest greens, on local time ---------- */
   const PALETTES = {
     day: {
       skyTop: "#86b897", skyLow: "#d3e8cc",
@@ -438,14 +440,14 @@ dialog::backdrop { background: #06100ae6; }
   function noise1(x, s) { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i, s) * (1 - u) + hash(i + 1, s) * u; }
   const fbm = (x, s) => noise1(x, s) * .6 + noise1(x * 2.1, s + 7) * .3 + noise1(x * 4.3, s + 13) * .1;
 
-  const TZ = "America/Toronto", LAT = 46.283, LON = -74.733;   // Labelle, QC
+  const TZ = "America/Toronto", LAT = 46.5, LON = -74.5;   // Quebec
   const qs = new URLSearchParams(location.search);
   const atH = parseFloat(qs.get("at")), wxOverride = qs.has("wx") ? +qs.get("wx") : null;
   const live = { code: wxOverride, temp: null, wind: null, ok: wxOverride != null };
   const fmtParts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit", hour12: false });
   const fmtPretty = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
   const sunCache = {};
-  // sunrise / sunset for Labelle on a given date (NOAA approximation), in Labelle local hours
+  // sunrise / sunset on a given date (NOAA approximation), in local hours
   function sunTimes(y, mo, d, offsetH) {
     const key = `${y}-${mo}-${d}`; if (sunCache[key]) return sunCache[key];
     const doy = Math.round((Date.UTC(y, mo - 1, d) - Date.UTC(y, 0, 0)) / 864e5), rad = Math.PI / 180;
@@ -458,7 +460,7 @@ dialog::backdrop { background: #06100ae6; }
     return (sunCache[key] = { rise, set });
   }
   let tCache = null, tCacheAt = 0;
-  function labelleTime() {
+  function localTime() {
     const now = Date.now();
     if (tCache && now - tCacheAt < 1000) return tCache;
     const d = new Date(now);
@@ -489,7 +491,7 @@ dialog::backdrop { background: #06100ae6; }
   }
   const wxNow = document.getElementById("wxNow");
   function updateWx() {
-    const tm = labelleTime(), bits = [];
+    const tm = localTime(), bits = [];
     if (live.ok && live.code != null) bits.push(WX(live.code));
     if (live.ok && live.temp != null) bits.push(`${live.temp}°C`);
     bits.push(tm.pretty);
@@ -503,7 +505,7 @@ dialog::backdrop { background: #06100ae6; }
     return "night";
   }
   function setPhase() {
-    const p = phaseFor(labelleTime());
+    const p = phaseFor(localTime());
     if (p === phase && staticLayer.width) return false;
     phase = p; P = PALETTES[p]; stageEl.dataset.phase = p;
     buildStatic(); if (window.repaintHouse) window.repaintHouse(); return true;
@@ -641,7 +643,7 @@ dialog::backdrop { background: #06100ae6; }
     return { x, y, day };
   }
   function drawBody(g) {
-    const { x, y, day } = bodyPos(labelleTime());
+    const { x, y, day } = bodyPos(localTime());
     const R = (W < 600 ? 2 : 2.8) + (day ? .4 : 0);
     const px = ox + x * CELL + CELL / 2, py = oy + y * CELL + CELL / 2;
     const glow = day ? (phase === "dusk" ? "240,162,76" : "255,244,190") : "230,235,154";
@@ -739,7 +741,7 @@ dialog::backdrop { background: #06100ae6; }
       ctx.fillStyle = fg; ctx.fillRect(0, fy, W, fh);
     }
     ctx.restore();
-    // rain or snow, straight from Labelle's forecast
+    // rain or snow, straight from the forecast
     if (!flakes.length && precip(live.code) !== "none") update(0);
     if (flakes.length) {
       setFont(ctx, 1);
@@ -881,19 +883,19 @@ dialog::backdrop { background: #06100ae6; }
                 hops: [[31, 47], [6, 59], [13, 32]] },
       down:   { rows: 108, wall: 45, words: [[0, 4]], ladder: 39, frame: [1, 14, 12, 9], stove: [2, 28, 13, 17], tv: [16, 17, 22, 18], stand: [15, 35, 24, 10], cart: [15, 36, 7, 6],
                 couch: [1, 51, 36, 19], neo: [4, 53], pads: [25, 58, 11, 6], cali: [21, 39], table: [3, 76, 36, 15], binder: [5, 77, 24, 12], pack: [31, 78, 7, 9], hatch: [2, 101], walk: 105 },
-      cellar: { rows: 142, wall: 109, words: [[0, 6], [0, 14]], ladder: 1, portal: [10, 25, 28, 38], print: [38, 27, 9, 15], post: [27, 66, 45], planks: [12, 68, 34, 6, 1.6], chest: [17, 113, 16, 12], fern: [2, 0], walk: 125, foot: 134 } },
+      cellar: { rows: 142, wall: 109, words: [[0, 6], [0, 14]], ladder: 1, portal: [10, 25, 28, 38], print: [38, 27, 9, 15], post: [27, 66, 45], planks: [12, 68, 34, 6, 3], chest: [17, 113, 16, 12], fern: [2, 0], walk: 125, foot: 134 } },
     t: { base: 76,
       up:     { rows: 80, wall: 64, words: [[0, 4], [0, 12]], case1: [45, 22, 12, 18], case2: [60, 22, 12, 18], shelf: [42, 40, 33], window: [3, 22, 17, 15],
                 desk: [2, 58, 42], monitor: [8, 40, 27, 15], pet: [37, 49, 7, 9], guitar: [50, 44, 9, 28], mountain: null, pc: null, diego: [22, 62], hatch: [66, 73], walk: 77, hops: [[3, 37], [12, 40], [56, 22]] },
       down:   { rows: 84, wall: 46, words: [[0, 5, 2]], ladder: 67, frame: [50, 22, 14, 10], stove: [2, 29, 13, 17], tv: [19, 21, 28, 18], stand: [18, 39, 30, 7], cart: [20, 40, 13, 5],
                 couch: [28, 48, 36, 19], neo: [31, 50], pads: [51, 55, 11, 6], cali: [47, 36], table: [2, 60, 24, 14], binder: [3, 61, 22, 12], pack: [30, 65, 7, 9], hatch: [2, 77], walk: 81 },
-      cellar: { rows: 120, wall: 88, words: [[0, 6], [0, 14]], ladder: 2, portal: [11, 38, 28, 44], print: [52, 25, 13, 15], post: [57, 45, 45], planks: [43, 46, 31, 6, 1.6], chest: [34, 90, 16, 12], fern: [22, 0], walk: 103, foot: 112 } },
+      cellar: { rows: 120, wall: 88, words: [[0, 6], [0, 14]], ladder: 2, portal: [11, 38, 28, 44], print: [52, 25, 13, 15], post: [57, 45, 45], planks: [43, 46, 31, 6, 3], chest: [34, 90, 16, 12], fern: [22, 0], walk: 103, foot: 112 } },
     w: { base: 112,
       up:     { rows: 66, wall: 51, words: [[0, 4]], case1: [83, 20, 13, 19], case2: [98, 20, 13, 19], shelf: [81, 39, 31], window: [2, 16, 21, 18],
                 desk: [36, 44, 42], monitor: [40, 21, 32, 20], pet: [71, 35, 7, 9], guitar: [26, 22, 9, 28], mountain: null, pc: null, diego: [84, 49], hatch: [101, 59], walk: 63, hops: [[5, 34], [48, 21], [90, 20]] },
       down:   { rows: 70, wall: 48, words: [[0, 4, 2]], ladder: 102, frame: [63, 19, 15, 10], stove: [3, 31, 13, 17], tv: [26, 20, 33, 21], stand: [25, 41, 35, 7], cart: [27, 42, 14, 5],
                 couch: [64, 34, 36, 19], neo: [67, 36], pads: [87, 41, 11, 6], cali: [84, 22], table: [30, 50, 30, 13], binder: [32, 51, 26, 11], pack: [21, 49, 7, 9], hatch: [3, 63], walk: 67 },
-      cellar: { rows: 82, wall: 55, words: [[0, 5]], ladder: 3, portal: [40, 14, 31, 40], print: [20, 20, 13, 15], post: [92, 14, 46], planks: [77, 16, 31, 5, 1.6], chest: [48, 58, 16, 12], fern: [74, 0], walk: 71, foot: 77 } }
+      cellar: { rows: 82, wall: 55, words: [[0, 5]], ladder: 3, portal: [40, 14, 31, 40], print: [20, 20, 13, 15], post: [92, 14, 46], planks: [77, 16, 31, 5, 3], chest: [48, 58, 16, 12], fern: [74, 0], walk: 71, foot: 77 } }
   };
   const HATCH_W = 8, FERN = () => TIER === "p" ? 15 : 20;
 
@@ -968,6 +970,7 @@ dialog::backdrop { background: #06100ae6; }
   /* ---------- wall lettering ---------- */
   const ABC = { A: ".##.#..##..#####.##..#".length ? ["....", ".##.", "#..#", "####", "#..#", "#..#"] : 0, B: ["###.", "#..#", "###.", "#..#", "#..#", "###."], C: [".###", "#...", "#...", "#...", "#...", ".###"], D: ["###.", "#..#", "#..#", "#..#", "#..#", "###."], E: ["####", "#...", "###.", "#...", "#...", "####"], F: ["####", "#...", "###.", "#...", "#...", "#..."], G: [".###", "#...", "#.##", "#..#", "#..#", ".###"], H: ["#..#", "#..#", "####", "#..#", "#..#", "#..#"], I: ["###", ".#.", ".#.", ".#.", ".#.", "###"], J: ["..##", "...#", "...#", "...#", "#..#", ".##."], K: ["#..#", "#.#.", "##..", "##..", "#.#.", "#..#"], L: ["#...", "#...", "#...", "#...", "#...", "####"], M: ["#...#", "##.##", "#.#.#", "#...#", "#...#", "#...#"], N: ["#..#", "##.#", "##.#", "#.##", "#.##", "#..#"], O: [".##.", "#..#", "#..#", "#..#", "#..#", ".##."], P: ["###.", "#..#", "#..#", "###.", "#...", "#..."], Q: [".##.", "#..#", "#..#", "#..#", "#.#.", ".#.#"], R: ["###.", "#..#", "#..#", "###.", "#.#.", "#..#"], S: [".###", "#...", ".##.", "...#", "...#", "###."], T: ["###", ".#.", ".#.", ".#.", ".#.", ".#."], U: ["#..#", "#..#", "#..#", "#..#", "#..#", ".##."], V: ["#..#", "#..#", "#..#", "#..#", ".##.", ".##."], W: ["#...#", "#...#", "#...#", "#.#.#", "##.##", "#...#"], X: ["#..#", "#..#", ".##.", ".##.", "#..#", "#..#"], Y: ["#.#", "#.#", "#.#", ".#.", ".#.", ".#."], Z: ["####", "...#", "..#.", ".#..", "#...", "####"], "'": ["#", "#", ".", ".", ".", "."], "!": ["#", "#", "#", "#", ".", "#"], "&": [".#..", "#.#.", ".#..", "#.##", "#.#.", ".#.#"], " ": ["..", "..", "..", "..", "..", ".."] };
   ABC.A = [".##.", "#..#", "#..#", "####", "#..#", "#..#"];
+  Object.assign(ABC, { 0: [".##.", "#..#", "#..#", "#..#", "#..#", ".##."], 1: [".#.", "##.", ".#.", ".#.", ".#.", "###"], 2: ["###.", "...#", "...#", ".##.", "#...", "####"], 3: ["###.", "...#", ".##.", "...#", "...#", "###."], 4: ["#..#", "#..#", "#..#", "####", "...#", "...#"], 5: ["####", "#...", "###.", "...#", "...#", "###."], 6: [".##.", "#...", "###.", "#..#", "#..#", ".##."], 7: ["####", "...#", "..#.", "..#.", ".#..", ".#.."], 8: [".##.", "#..#", ".##.", "#..#", "#..#", ".##."], 9: [".##.", "#..#", "#..#", ".###", "...#", ".##."] });
   const wide = (s, k = 1) => [...s].reduce((n, ch) => n + ((ABC[ch] || ABC[" "])[0].length + 1) * k, -k);
   // breaks the words over as many lines as the layout has room for
   function wrapWords(text, lines, k, room) {
@@ -976,6 +979,18 @@ dialog::backdrop { background: #06100ae6; }
     const out = [""]; for (const w of words) { const cur = out[out.length - 1], next = cur ? cur + " " + w : w; if (!cur || wide(next, k) <= room) out[out.length - 1] = next; else out.push(w); }
     return out;
   }
+
+  /* the living-room wall: today's date, or "live" while Tyler is streaming */
+  const dayParts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric" });
+  let tvLive = false, wallShown = "";
+  function wallWords(k) {
+    if (tvLive && KNOBS.WALLS.live) return KNOBS.WALLS.live;
+    if (KNOBS.WALLS.down.trim().toUpperCase() !== "TODAY") return KNOBS.WALLS.down;
+    const d = Object.fromEntries(dayParts.formatToParts(new Date()).map(x => [x.type, x.value])), day = d.month + " " + d.day, full = d.weekday + " " + day;
+    return wide(full.toUpperCase(), k) <= COLS * .78 ? full : day;        // the weekday joins in where the wall is wide enough
+  }
+  // runs twice a minute and when the stream starts or stops, and repaints only if the words changed
+  function checkWall() { const w = wallWords(1e-6); if (w === wallShown) return; wallShown = w; $("#hDown").textContent = w; repaintHouse(); }
 
   /* ---------- a floor's tile grid ---------- */
   class Grid {
@@ -1058,7 +1073,7 @@ dialog::backdrop { background: #06100ae6; }
       ladder(g, p.ladder, p.walk + 1);
       const [oc, or, ow, oh] = p.stove;
       for (let r = 0; r < or; r++) g.box(oc + 5, r, 3, 1, "#26302b", x => x === 0 ? "#3b4842" : null);
-      g.words(KNOBS.WALLS.down, p.words, "#c9e6cf", "#173a28");
+      g.words(wallWords(p.words[0][2] || 1), p.words, "#c9e6cf", "#173a28");
       g.box(oc - 2, or + oh - 1, ow + 4, 3, "#6b7468", (x, y) => (x + y * 3) % 6 === 0 ? "#525b50" : null);      // hearth
       g.box(oc, or, ow, oh - 3, "#2a332e", (x, y) => y === 0 ? "#46544c" : x === 0 ? "#38443d" : null); g.box(oc + 1, or + oh - 3, 2, 3, "#1c241f"); g.box(oc + ow - 3, or + oh - 3, 2, 3, "#1c241f"); g.box(oc - 1, or, ow + 2, 1, "#4d5c53");
       g.box(oc + 2, or + 3, ow - 4, oh - 8, "#160b06");
@@ -1151,7 +1166,7 @@ dialog::backdrop { background: #06100ae6; }
     put(spotEl("neo"), d.neo[0], d.neo[1], 18, 11); put(spotEl("cali"), d.cali[0], d.cali[1] - 3, 12, 16);
     const mt = spotEl("mountain"); if (mt.parentNode !== rooms[1].el) rooms[1].el.insertBefore(mt, spotEl("neo")); put(mt, ...d.frame);
     put(spotEl("print"), ...c.print, true);
-    for (let i = 0; i < 5; i++) { const [pc, pr, pw, ph, gap] = c.planks; const h = Math.max(ph, 50 / HC); put(spotEl("p" + (i + 1)), pc + (i % 2 ? -1 : 0), pr + i * (h + gap), pw, h); }
+    for (let i = 0; i < 4; i++) { const [pc, pr, pw, ph, gap] = c.planks; const h = Math.max(ph, 50 / HC); put(spotEl("p" + (i + 1)), pc + (i % 2 ? -1 : 0), pr + i * (h + gap), pw, h); }
     put(spotEl("chest"), ...c.chest); put($("[data-fern]"), c.chest[0] + FERN() + 1, c.walk - 13, 14, 14, true);
     const cv = $("#carved"); cv.style.top = c.foot * HC + "px";
     ramses.spot = 0; ramses.jump = 0; placeRamses();
@@ -1299,7 +1314,7 @@ dialog::backdrop { background: #06100ae6; }
      If Twitch can't be reached, nothing happens and the TV stays on Rito Quest.
      ===================================================================== */
   const channel = (KNOBS.TWITCH || "").trim().toLowerCase(), channelUrl = "https://www.twitch.tv/" + encodeURIComponent(channel);
-  const onair = $("#onair"), show = $("#show"), still_ = document.createElement("canvas"); let tvLive = false, stillAt = 0, stillOk = false;
+  const onair = $("#onair"), show = $("#show"), still_ = document.createElement("canvas"); let stillAt = 0, stillOk = false;
   function drawStream(g, p) {                     // the latest picture from the stream, made chunky like the rest of the house
     const [c, r, w, h] = p.tv, x = (c + 1) * HC, y = (r + 1) * HC, ww = (w - 2) * HC, hh = (h - 3) * HC;
     g.fillStyle = "#101a14"; g.fillRect(x, y, ww, hh);
@@ -1313,7 +1328,7 @@ dialog::backdrop { background: #06100ae6; }
     im.src = `https://static-cdn.jtvnw.net/previews-ttv/live_user_${channel}-440x248.jpg?t=${Math.floor(stillAt / 60000)}`;
   }
   function setLive(on) {
-    tvLive = on; onair.hidden = $("#cart").hidden = !on; spotEl("tv").hidden = on; if (on) { stillAt = 0; freshStill(); } else stillOk = false;
+    tvLive = on; onair.hidden = $("#cart").hidden = !on; spotEl("tv").hidden = on; if (on) { stillAt = 0; freshStill(); } else stillOk = false; checkWall();
     drawLive(true);
   }
   let twitchJs = null;
@@ -1444,7 +1459,7 @@ dialog::backdrop { background: #06100ae6; }
   /* =====================================================================
      STARTING UP
      ===================================================================== */
-  $("#hUp").textContent = KNOBS.WALLS.up; $("#hDown").textContent = KNOBS.WALLS.down; $("#hCellar").textContent = KNOBS.WALLS.cellar;
+  $("#hUp").textContent = KNOBS.WALLS.up; checkWall(); $("#hCellar").textContent = KNOBS.WALLS.cellar;
   const bannerEl = $("#banner"), banner = new Field(bannerEl, "scramble");
   function charRatio(el) { const p = document.createElement("span"); p.textContent = "MMMMMMMMMM"; p.style.cssText = "position:absolute;visibility:hidden;font-size:100px;white-space:pre"; el.appendChild(p); const w = p.getBoundingClientRect().width / 1000; p.remove(); return w || .62; }
   function fitBanner() {
@@ -1481,11 +1496,11 @@ dialog::backdrop { background: #06100ae6; }
   function resize() { const w = stageEl.clientWidth, h = stageEl.clientHeight; if (w === lastW && h === lastH) return; const wasW = lastW; lastW = w; lastH = h; layout(); if (w !== wasW) buildHouse(); onScroll(); render(!raf); }
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(resize, 120); });
 
-  phase = phaseFor(labelleTime()); P = PALETTES[phase]; stageEl.dataset.phase = phase;
+  phase = phaseFor(localTime()); P = PALETTES[phase]; stageEl.dataset.phase = phase;
   drawLog(); showRated(); resize(); showUi(OPEN_LEN ? 0 : 1); sync(); updateWx(); fetchWeather();
   if (document.fonts) document.fonts.ready.then(() => { buildStatic(); placeOutside(); repaintHouse(); render(!raf); });
   setInterval(fetchWeather, 15 * 60 * 1000);
-  setInterval(() => { updateWx(); if (!raf) render(true); }, 30 * 1000);
+  setInterval(() => { updateWx(); checkWall(); if (!raf) render(true); }, 30 * 1000);
 })();
 
 </script>
